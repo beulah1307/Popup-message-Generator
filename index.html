@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Popup Message Generator with Message Box</title>
+  <style>
+    :root{
+      --info:#3b82f6;
+      --success:#22c55e;
+      --danger:#ef4444;
+      --bg:#fff;
+      --shadow:0 8px 24px rgba(0,0,0,0.12);
+    }
+    *{box-sizing:border-box;margin:0;padding:0}
+    body{
+      font-family:Arial, sans-serif;
+      background:#f1f5f9;
+      color:#111;
+      height:100vh;
+      display:flex;
+      justify-content:center;
+      align-items:center;
+    }
+
+    /* Center container for heading + form */
+    .center-container{
+      display:flex;
+      flex-direction:column;
+      align-items:center;
+      gap:15px;
+    }
+
+    h2{
+      text-align:center;
+    }
+
+    /* Popup container */
+    #popup-container{
+      position:fixed;
+      right:20px;
+      top:20px;
+      display:flex;
+      flex-direction:column;
+      gap:12px;
+      z-index:9999;
+    }
+
+    /* Single popup */
+    .popup{
+      min-width:280px;
+      max-width:380px;
+      padding:14px 16px;
+      border-radius:12px;
+      color:#fff;
+      display:flex;
+      gap:12px;
+      align-items:flex-start;
+      box-shadow:var(--shadow);
+      opacity:0;
+      transform:translateY(-10px);
+      transition:opacity .15s ease,transform .15s ease;
+      font-size:14px
+    }
+    .popup.show{opacity:1;transform:translateY(0)}
+    .popup .icon{
+      font-weight:bold;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      width:38px;
+      height:38px;
+      border-radius:8px;
+      background:rgba(255,255,255,0.15);
+      flex-shrink:0;
+      font-size:16px
+    }
+    .popup .text{flex:1}
+    .popup .title{font-weight:bold;margin-bottom:4px;font-size:15px}
+    .popup .msg{opacity:0.95;line-height:1.4}
+    .popup button.close{
+      background:transparent;
+      border:none;
+      color:inherit;
+      font-weight:bold;
+      cursor:pointer;
+      padding:4px 8px;
+      border-radius:6px;
+      font-size:16px
+    }
+
+    /* Variants */
+    .popup.info{background:var(--info)}
+    .popup.success{background:var(--success)}
+    .popup.error{background:var(--danger)}
+
+    /* Message box form */
+    .message-box{
+      background:var(--bg);
+      padding:20px;
+      border-radius:12px;
+      box-shadow:var(--shadow);
+      max-width:400px;
+      width:100%;
+    }
+    .message-box h3{margin-bottom:10px;text-align:center}
+    .message-box input,
+    .message-box textarea,
+    .message-box select{
+      width:100%;
+      padding:10px;
+      border:1px solid #ccc;
+      border-radius:8px;
+      margin-bottom:10px;
+      font-size:14px
+    }
+    .message-box button{
+      background:var(--info);
+      color:#fff;
+      padding:10px 16px;
+      border:none;
+      border-radius:8px;
+      font-size:14px;
+      cursor:pointer
+    }
+  </style>
+</head>
+<body>
+  <div class="center-container">
+    <h2>Popup Message Generator with Message Box</h2>
+    <div class="message-box">
+      <h3>Create a Popup</h3>
+      <input type="text" id="popupTitle" placeholder="Enter title">
+      <textarea id="popupMessage" placeholder="Enter message"></textarea>
+      <select id="popupType">
+        <option value="info">Info</option>
+        <option value="success">Success</option>
+        <option value="error">Error</option>
+      </select>
+      <button onclick="triggerPopup()">Show Popup</button>
+    </div>
+  </div>
+
+  <div id="popup-container" aria-live="polite" aria-atomic="true"></div>
+
+  <script>
+    (function(){
+      const container = document.getElementById('popup-container');
+      let idCounter = 0;
+
+      function createPopupEl(id, title, message, type){
+        const el = document.createElement('div');
+        el.className = `popup ${type}`;
+        el.innerHTML = `
+          <div class="icon">${type==='success'?'✓':type==='error'?'⚠':'ℹ'}</div>
+          <div class="text">
+            <div class="title">${escapeHtml(title)}</div>
+            <div class="msg">${escapeHtml(message)}</div>
+          </div>
+          <button class="close" aria-label="Close">×</button>
+        `;
+        el.querySelector('.close').addEventListener('click', ()=>dismiss(el));
+        return el;
+      }
+
+      function escapeHtml(str){
+        return String(str||'').replace(/[&"'<>]/g, s=>({
+          '&':'&amp;','"':'&quot;',"'":'&#39;','<':'&lt;','>':'&gt;'
+        }[s]));
+      }
+
+      function showPopup(title, message, type='info', duration=3500){
+        const id = ++idCounter;
+        const el = createPopupEl(id, title, message, type);
+        container.appendChild(el);
+        requestAnimationFrame(()=>el.classList.add('show'));
+        if(duration>0) setTimeout(()=>dismiss(el), duration);
+      }
+
+      function dismiss(el){
+        el.classList.remove('show');
+        setTimeout(()=>el.remove(), 150);
+      }
+
+      window.showPopup = showPopup;
+    })();
+
+    function triggerPopup(){
+      const title = document.getElementById('popupTitle').value;
+      const message = document.getElementById('popupMessage').value;
+      const type = document.getElementById('popupType').value;
+      if(title && message){
+        showPopup(title, message, type, 4000);
+      }
+    }
+  </script>
+</body>
+</html>
